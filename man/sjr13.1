@@ -1,0 +1,127 @@
+.Dd June 8, 2026
+.Dt SJR13 1
+.Os
+.Sh NAME
+.Nm sjr13
+.Nd local terminal message transformer
+.Sh SYNOPSIS
+.Nm
+.Cm encode
+.Op Ar options
+.Nm
+.Cm decode
+.Op Ar options
+.Nm
+.Fl e Ns | Ns Fl d
+.Op Ar options
+.Nm
+.Fl i
+.Nm
+.Cm help
+.Nm
+.Cm version
+.Sh DESCRIPTION
+.Nm
+is a local Unix-style message transformation utility.
+It reads bytes from standard input or a file and either encodes plaintext into
+a copyable text message or decodes a transformed message back to plaintext.
+.Pp
+Encoding wraps plaintext in an internal envelope, applies PKCS#7-style
+padding, encrypts with Skipjack in deterministic ECB mode, encodes the
+ciphertext with Base64, and applies ROT13 to the Base64 text.
+Decoding reverses that process and validates padding, envelope metadata, and a
+SHA-256 digest of the plaintext bytes.
+.Pp
+The internal envelope detects wrong keys and corrupted input.
+It is not a modern authentication scheme.
+.Sh COMMANDS
+.Bl -tag -width version
+.It Cm encode
+Encode plaintext.
+.It Cm decode
+Decode transformed text.
+.It Cm help
+Show concise usage help.
+.It Cm version
+Show the program version.
+.El
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl k , Fl -key Ar passphrase
+Use a passphrase.
+The Skipjack key is the first 10 bytes of
+.Li SHA256(passphrase) .
+.It Fl -hex-key Ar hex
+Use a raw 80-bit Skipjack key written as exactly 20 hexadecimal characters.
+.It Fl f , Fl -file Ar path
+Read input from
+.Ar path
+instead of standard input.
+.It Fl o , Fl -output Ar path
+Write output to
+.Ar path
+instead of standard output.
+.It Fl -armor
+Wrap encoded output in an SJR13 message block.
+.It Fl -no-armor
+Emit raw transformed text when encoding.
+.It Fl -color
+Force terminal color.
+.It Fl -no-color
+Disable terminal color.
+.It Fl i
+Use interactive mode.
+.It Fl q , Fl -quiet
+Suppress non-essential messages.
+.It Fl h , Fl -help
+Show help.
+.It Fl v , Fl -version
+Show version.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+echo "hello world" | sjr13 encode -k mykey
+sjr13 decode -k mykey < message.txt
+sjr13 encode -i
+sjr13 decode -f encoded.txt -k mykey
+printf 'hello world\n' | ./sjr13 encode -k test | ./sjr13 decode -k test
+sjr13 encode --hex-key 00112233445566778899 -f plain.txt -o encoded.txt
+.Ed
+.Pp
+Create an armored message:
+.Bd -literal -offset indent
+sjr13 encode -k test --armor < README.md > /tmp/msg.sjr13
+.Ed
+.Pp
+Decode it:
+.Bd -literal -offset indent
+sjr13 decode -k test < /tmp/msg.sjr13 > /tmp/readme.out
+.Ed
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+Success.
+.It 1
+General failure.
+.It 2
+Command-line usage error.
+.It 3
+Input/output error.
+.It 4
+Decode or decryption failure.
+.El
+.Sh SECURITY NOTES
+.Nm
+is not suitable for protecting sensitive communications against modern
+adversaries.
+ROT13 provides no secrecy.
+Skipjack is a legacy 64-bit block cipher, and this program intentionally uses
+deterministic ECB mode so identical input and key material produce identical
+output.
+ECB mode reveals repeated blocks.
+.Pp
+Passphrase mode uses one SHA-256 digest with no salt and no iteration count.
+This is intentionally simple and deterministic for local legacy-compatible
+message transformation.
+.Sh AUTHORS
+.An C. R. Jervis

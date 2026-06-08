@@ -1,0 +1,10 @@
+*.o
+sjr13
+tests/test_armor
+tests/test_base64
+tests/test_key
+tests/test_rot13
+tests/test_sha256
+tests/test_skipjack
+tests/test_transform
+.accept-*

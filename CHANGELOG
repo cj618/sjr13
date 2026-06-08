@@ -1,0 +1,9 @@
+sjr13 changelog
+
+0.1.0
+  - Initial development version.
+  - Add terminal encode and decode commands.
+  - Add interactive paste mode.
+  - Add local Skipjack, SHA-256, Base64, ROT13, and armor handling.
+  - Add unit and integration tests.
+  - Add README and manual page.

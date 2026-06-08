@@ -1,0 +1,5 @@
+sjr13 todo
+
+- Smoke-test on OpenBSD with the base compiler.
+- Smoke-test on FreeBSD with the base compiler where practical.
+- Add release packaging notes after the first tagged release.
